@@ -10,7 +10,7 @@ require (
 	github.com/unrolled/secure v1.18.0
 	go.icco.me/anilist v1.2.2
 	go.icco.me/goodreads v1.0.10
-	go.icco.me/gutil v1.1.0
+	go.icco.me/gutil v1.1.2
 	go.icco.me/omdb v1.0.10
 	go.icco.me/trakt v1.1.2
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.72.0
