@@ -42,6 +42,27 @@ const service = "recommender"
 
 var log = logging.Must(logging.NewLogger(service))
 
+// csp allows the Tailwind Play CDN, which injects its generated styles inline,
+// and Goodreads book covers.
+const csp = "default-src 'none'; script-src 'self' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline'; img-src 'self' https://*.gr-assets.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+
+// newSecure builds the security-header middleware.
+func newSecure() *secure.Secure {
+	return secure.New(secure.Options{
+		SSLRedirect:           false,
+		SSLProxyHeaders:       map[string]string{"X-Forwarded-Proto": "https"},
+		STSSeconds:            63072000,
+		STSIncludeSubdomains:  true,
+		STSPreload:            true,
+		FrameDeny:             true,
+		ContentTypeNosniff:    true,
+		BrowserXssFilter:      true,
+		ReferrerPolicy:        "no-referrer",
+		PermissionsPolicy:     "geolocation=(), midi=(), sync-xhr=(), microphone=(), camera=(), magnetometer=(), gyroscope=(), fullscreen=(), payment=(), usb=()",
+		ContentSecurityPolicy: csp,
+	})
+}
+
 // routeTag stamps the chi route pattern onto otelhttp metric labels so HTTP
 // metrics carry low-cardinality http.route values.
 func routeTag(next http.Handler) http.Handler {
@@ -186,18 +207,7 @@ func main() {
 
 	r := chi.NewRouter()
 
-	secureMiddleware := secure.New(secure.Options{
-		SSLRedirect:          false,
-		SSLProxyHeaders:      map[string]string{"X-Forwarded-Proto": "https"},
-		STSSeconds:           63072000,
-		STSIncludeSubdomains: true,
-		STSPreload:           true,
-		FrameDeny:            true,
-		ContentTypeNosniff:   true,
-		BrowserXssFilter:     true,
-		ReferrerPolicy:       "no-referrer",
-		PermissionsPolicy:    "geolocation=(), midi=(), sync-xhr=(), microphone=(), camera=(), magnetometer=(), gyroscope=(), fullscreen=(), payment=(), usb=()",
-	})
+	secureMiddleware := newSecure()
 
 	r.Use(logging.Middleware(log.Desugar()))
 	r.Use(routeTag)
