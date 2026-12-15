@@ -169,7 +169,7 @@ func (c *Client) listSectionContentAll(ctx context.Context, sectionID string) ([
 	base := strings.TrimRight(c.plexURL, "/")
 
 	for range 500 {
-		u, err := url.JoinPath(base, "library", "sections", sectionID, "all")
+		u, err := url.JoinPath(base, "library", "sections", url.PathEscape(sectionID), "all")
 		if err != nil {
 			return nil, fmt.Errorf("build section URL: %w", err)
 		}
